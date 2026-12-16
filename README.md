@@ -47,8 +47,10 @@ sweety-blood-glucose-tracker/
 
 Request flow: `route → validate (Zod) → controller → service → Sequelize/SQL`; every error goes through one central error middleware returning `{ success:false, message, errors? }`.
 
-### Why Sequelize instead of Prisma
-The brief prefers Prisma but allows Sequelize. Prisma downloads native engine binaries from `binaries.prisma.sh` at install time; that host was unreachable in the build sandbox, so Prisma could not have been run or tested there. Sequelize + `umzug` migrations were used so everything shipped is verified. Schema lives in `server/src/db/migrations`, seed in `server/src/db/seed.js` (instead of `prisma/`).
+### Why Sequelize?
+
+Sequelize is used as the ORM for PostgreSQL database operations, model management, and database queries. Umzug is used to manage versioned database migrations.
+
 
 ### How the business rules are enforced
 | Rule | Where |
@@ -150,37 +152,30 @@ Slot values: `MORNING`, `AFTER_BREAKFAST`, `AFTER_LUNCH`, `AFTER_DINNER`.
 
 Password: 8–72 chars with a lowercase letter, an uppercase letter and a digit.
 
-## Assumptions
-- A decimal such as `100.5` is rejected with its own "whole number" message (the brief only specifies the range message).
-- When a day already has 4 readings, the "max 4" message takes precedence over the "duplicate slot" message.
-- "Today" is the user's local calendar day (browser timezone sent in `X-Timezone`).
-- Average/highest/lowest on the dashboard are all-time; reports are date-scoped.
-- Colour bands (<70 low, 70–180 in range, >180 high) are informational only; the app is not a medical device.
+## Notes
 
-## Known limitations
-- No password reset, email verification or profile editing.
-- Docker Compose provides PostgreSQL only; the app itself is run with npm (a containerised app was not built, since it could not be verified in the build environment).
-- No refresh-token rotation; sessions are a single 7-day JWT cookie. No CSRF token (mitigated by SameSite=Lax, JSON-only bodies and a strict CORS origin).
-- Auth endpoints are rate-limited per IP (50 / 15 min); other routes are not.
-- Frontend tests cover the reading form and validation/date utilities, not every page.
-- Screen recording was not possible in the build environment; see `DEMO_SCRIPT.md`.
+### Assumptions
+- Each user can add a maximum of four readings per day, one for each available time slot.
+- Glucose readings must be whole numbers between 40 and 600 mg/dL.
+- Today's date is determined using the user's local timezone.
+- Dashboard statistics are overall, while reports are based on the selected date range.
+- Glucose colour indicators are informational only; this application is not a medical device.
 
-## Future improvements
-CSV/PDF export, reminders, configurable target range, profile editing and password reset, per-slot trend charts, E2E tests in CI, containerised deployment.
+### Improvements with More Time
+- Add password reset and email verification.
+- Add CSV/PDF report export.
+- Add glucose reminders and notifications.
+- Add configurable glucose target ranges and per-slot trend charts.
+- Expand end-to-end testing and automate tests using CI/CD.
+- Containerise the complete application and prepare production deployment.
 
-## Suggested commit history
-```
-chore: initialise monorepo, .gitignore and .env.example
-feat(server): express app, config, error handling and security middleware
-feat(db): users and readings migrations with unique/check constraints
-feat(auth): registration, login, logout and JWT cookie auth
-feat(readings): CRUD with validation, per-day limit and transactional writes
-feat(reports): daily, month-to-date and previous-month reports in SQL
-feat(db): idempotent demo seed
-test(server): auth, readings, ownership, concurrency and report tests
-feat(client): vite + tailwind setup, routing, auth context and API services
-feat(client): dashboard, reading form, history and reports pages
-feat(client): monthly chart, toasts, confirm dialog and responsive layout
-test(client): reading form, validation and date utility tests
-docs: README, demo script and screenshots
-```
+### Known Limitations
+- Password reset, email verification, and profile editing are not implemented.
+- Docker Compose currently provides PostgreSQL only; the application runs using npm.
+- Frontend tests do not cover every page.
+- Refresh-token rotation and CSRF token protection are not implemented.
+- A demo video is not included; `DEMO_SCRIPT.md` provides a walkthrough for recording one.
+
+## License
+
+Developed as a technical hiring assignment for Kenpath.
