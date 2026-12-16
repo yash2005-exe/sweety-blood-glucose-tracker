@@ -1,0 +1,42 @@
+@import '@fontsource-variable/figtree';
+@import '@fontsource-variable/fraunces';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    @apply bg-lilac-25 font-sans text-ink antialiased;
+    background-image:
+      radial-gradient(900px 420px at 100% -10%, rgba(255, 201, 224, 0.35), transparent 60%),
+      radial-gradient(800px 460px at -10% 0%, rgba(221, 208, 255, 0.45), transparent 60%);
+    background-attachment: fixed;
+  }
+  :focus-visible { @apply outline-none ring-2 ring-lilac-500 ring-offset-2 ring-offset-white; }
+  h1, h2, h3 { @apply font-display; font-variation-settings: 'SOFT' 100, 'WONK' 0; }
+}
+
+@layer components {
+  .card { @apply rounded-3xl border border-lilac-100 bg-white shadow-card; }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold
+           transition-colors disabled:cursor-not-allowed disabled:opacity-60;
+  }
+  .btn-primary { @apply btn bg-lilac-600 text-white hover:bg-lilac-700 active:bg-lilac-800; }
+  .btn-soft { @apply btn bg-lilac-50 text-lilac-700 hover:bg-lilac-100; }
+  .btn-ghost { @apply btn border border-lilac-200 bg-white text-ink-soft hover:bg-lilac-50; }
+  .btn-danger { @apply btn bg-blush-500 text-white hover:bg-blush-600; }
+  .field-label { @apply mb-1.5 block text-sm font-semibold text-ink; }
+  .field-input {
+    @apply w-full rounded-xl border border-lilac-200 bg-white px-3.5 py-2.5 text-base text-ink
+           placeholder:text-ink-mute sm:text-sm;
+  }
+  .field-input[aria-invalid='true'] { @apply border-blush-400 bg-blush-50; }
+  .field-error { @apply mt-1.5 text-sm font-medium text-blush-600; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
