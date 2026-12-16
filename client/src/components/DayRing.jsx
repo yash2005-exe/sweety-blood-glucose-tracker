@@ -4,10 +4,9 @@ import { CheckIcon, PlusIcon } from './icons.jsx';
 
 const R = 68;
 const C = 2 * Math.PI * R;
-const GAP = 28; // arc gap; must exceed the stroke width (16) because round caps overhang
+const GAP = 28;
 const SEG = C / SLOTS.length - GAP;
 
-/** Four arcs = four daily slots. Filled arcs are logged readings. */
 export default function DayRing({ readings = [], date }) {
   const bySlot = new Map(readings.map((r) => [r.slot, r]));
   const count = bySlot.size;

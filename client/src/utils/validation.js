@@ -1,3 +1,4 @@
+
 import { MAX_READINGS_PER_DAY, MAX_VALUE, MIN_VALUE, SLOTS, slotLabel } from './constants.js';
 import { isFutureDate, isValidISODate, todayISO } from './date.js';
 
@@ -17,10 +18,6 @@ export const duplicateMessage = (slot) => {
   return `You already have ${/^[aeiou]/i.test(label) ? 'an' : 'a'} ${label} reading for this date.`;
 };
 
-/**
- * Mirrors the server's rules. `existing` = the user's other readings on the chosen date
- * (exclude the reading being edited). Returns {} when valid, otherwise {field: message}.
- */
 export function validateReading({ date, slot, value }, { existing = [], today = todayISO() } = {}) {
   const errors = {};
 

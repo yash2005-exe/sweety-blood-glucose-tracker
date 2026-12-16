@@ -1,3 +1,4 @@
+
 const { Op, UniqueConstraintError } = require('sequelize');
 const { sequelize, User, Reading } = require('../models');
 const ApiError = require('../utils/ApiError');
@@ -17,11 +18,6 @@ const duplicateMessage = (slot) => {
 
 const fail = (status, message, field) => new ApiError(status, message, field ? { [field]: message } : undefined);
 
-/**
- * Serialise all writes for one user by locking their user row for the duration of the transaction.
- * This makes "count readings for the day, then insert" atomic per user, so concurrent requests
- * cannot slip a 5th reading in. (The unique constraint + 4-value slot CHECK are the DB-level backstop.)
- */
 async function lockUser(userId, transaction) {
   const user = await User.findByPk(userId, { attributes: ['id'], transaction, lock: transaction.LOCK.UPDATE });
   if (!user) throw new ApiError(401, 'Authentication required. Please log in.');
@@ -66,17 +62,14 @@ async function update(userId, id, { date, slot, value }, today) {
     return await sequelize.transaction(async (transaction) => {
       await lockUser(userId, transaction);
 
-      // Ownership is part of the WHERE clause: other users' ids simply look like "not found".
       const reading = await Reading.findOne({ where: { id, userId }, transaction });
       if (!reading) throw fail(404, MSG.notFound);
 
-      // Moving to a different day: that day must have room.
       if (date !== reading.date) {
         const count = await Reading.count({ where: { userId, date }, transaction });
         if (count >= MAX_READINGS_PER_DAY) throw fail(409, MSG.limit, 'date');
       }
 
-      // Duplicate check excludes the reading being edited, so saving it unchanged is fine.
       const clash = await Reading.findOne({
         where: { userId, date, slot, id: { [Op.ne]: id } },
         transaction,

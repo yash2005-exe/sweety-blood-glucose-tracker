@@ -2,7 +2,6 @@ import { CartesianGrid, Line, LineChart, ReferenceArea, ResponsiveContainer, Too
 import { formatDate } from '../utils/date.js';
 import { HIGH, LOW } from '../utils/glucose.js';
 
-/** Daily average line, with the 70-180 mg/dL band shaded. `readings`: [{date, value}] */
 export default function GlucoseChart({ readings }) {
   const byDate = new Map();
   readings.forEach((r) => {

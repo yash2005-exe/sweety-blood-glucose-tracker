@@ -1,10 +1,4 @@
-/**
- * Idempotent demo seed. Safe to run any number of times:
- *  - the demo user is found-or-created (never duplicated, password never overwritten),
- *  - readings are generated deterministically from (date, slot) and inserted with
- *    ON CONFLICT DO NOTHING against the (user, date, slot) unique constraint.
- * Data covers the previous two months plus today so every report has something to show.
- */
+
 const bcrypt = require('bcrypt');
 const env = require('../config/env');
 const { sequelize, User, Reading } = require('../models');
@@ -14,7 +8,6 @@ const { todayInTimeZone } = require('../utils/dates');
 const DEMO = { name: 'Demo User', email: 'demo@sweety.com', password: 'SweetyDemo123!' };
 const DAYS_BACK = 75;
 
-// Small deterministic hash -> [0,1) so repeated runs generate identical rows.
 function rand01(seed) {
   let h = 2166136261;
   for (let i = 0; i < seed.length; i++) {
@@ -47,17 +40,17 @@ function buildReadings(userId, today) {
     const dayRoll = rand01(`day:${date}`);
 
     let slots;
-    if (back === 0) slots = SLOT_VALUES.slice(0, 2); // today: two readings logged so far
-    else if (dayRoll < 0.08) continue; // a few days with nothing logged
+    if (back === 0) slots = SLOT_VALUES.slice(0, 2);
+    else if (dayRoll < 0.08) continue;
     else if (dayRoll < 0.25) slots = SLOT_VALUES.filter((s) => rand01(`skip:${date}:${s}`) > 0.4).slice(0, 3);
-    else slots = [...SLOT_VALUES]; // most days: all four
+    else slots = [...SLOT_VALUES];
 
     for (const slot of slots) {
       const [lo, hi] = RANGES[slot];
       let value = Math.round(lo + rand01(`val:${date}:${slot}`) * (hi - lo));
       const spike = rand01(`spike:${date}:${slot}`);
-      if (spike > 0.97) value = Math.round(205 + rand01(`hi:${date}:${slot}`) * 45); // occasional high
-      else if (spike < 0.02) value = Math.round(62 + rand01(`lo:${date}:${slot}`) * 7); // occasional low
+      if (spike > 0.97) value = Math.round(205 + rand01(`hi:${date}:${slot}`) * 45);
+      else if (spike < 0.02) value = Math.round(62 + rand01(`lo:${date}:${slot}`) * 7);
       rows.push({ userId, date, slot, value });
     }
   }

@@ -1,6 +1,5 @@
 import { useId } from 'react';
 
-/** Accessible label + control + error wiring. `children` receives the props to spread on the control. */
 export default function FormField({ label, error, hint, children }) {
   const id = useId();
   const errorId = `${id}-error`;

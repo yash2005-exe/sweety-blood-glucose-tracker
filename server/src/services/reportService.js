@@ -1,10 +1,10 @@
+
 const { QueryTypes } = require('sequelize');
 const { sequelize } = require('../models');
 const { firstOfMonth, previousMonthRange } = require('../utils/dates');
 const { SLOT_ORDER_SQL } = require('../utils/slots');
 const { serialize } = require('./readingService');
 
-/** Aggregate stats computed in PostgreSQL for one user over an inclusive date range. */
 async function rangeStats(userId, from, to) {
   const [row] = await sequelize.query(
     `SELECT COUNT(*)::int                       AS count,
@@ -49,7 +49,6 @@ async function previousMonth(userId, date) {
   return { date, ...(await rangeReport(userId, from, to)) };
 }
 
-/** Dashboard payload: all-time stats, latest reading, today's progress and recent readings. */
 async function summary(userId, date) {
   const [overall, todayStats, recentRows] = await Promise.all([
     sequelize

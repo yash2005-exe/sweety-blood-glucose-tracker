@@ -1,3 +1,4 @@
+
 import axios from 'axios';
 
 const api = axios.create({
@@ -6,14 +7,12 @@ const api = axios.create({
   headers: { 'Content-Type': 'application/json' },
 });
 
-// Tell the server which calendar day "today" is for this user.
 const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 api.interceptors.request.use((config) => {
   if (timeZone) config.headers['X-Timezone'] = timeZone;
   return config;
 });
 
-// Session expired while using the app: let AuthContext know so it can redirect to login.
 api.interceptors.response.use(
   (res) => res,
   (error) => {
@@ -25,7 +24,6 @@ api.interceptors.response.use(
   }
 );
 
-/** Normalise any thrown error to { message, fields }. */
 export function getApiError(error) {
   const data = error?.response?.data;
   if (data?.message) return { message: data.message, fields: data.errors || {}, status: error.response.status };

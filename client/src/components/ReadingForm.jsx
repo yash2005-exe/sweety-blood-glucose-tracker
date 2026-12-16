@@ -1,3 +1,4 @@
+
 import { useEffect, useRef, useState } from 'react';
 import FormField from './FormField.jsx';
 import { SLOTS, MIN_VALUE, MAX_VALUE, MAX_READINGS_PER_DAY } from '../utils/constants.js';
@@ -5,12 +6,6 @@ import { isFutureDate, isValidISODate, todayISO } from '../utils/date.js';
 import { validateReading } from '../utils/validation.js';
 import { getApiError } from '../services/api.js';
 
-/**
- * Add / edit form.
- * - fetchExisting(date) -> Promise<Reading[]> (optional): lets the form warn about taken slots
- *   and full days before submitting. The server remains the source of truth.
- * - onSubmit({date, slot, value}) -> Promise: rejects with an axios error on server-side failure.
- */
 export default function ReadingForm({ initialValues, submitLabel = 'Save reading', editingId, fetchExisting, onSubmit, onCancel }) {
   const [values, setValues] = useState({
     date: initialValues?.date ?? todayISO(),
@@ -21,10 +16,8 @@ export default function ReadingForm({ initialValues, submitLabel = 'Save reading
   const [formError, setFormError] = useState('');
   const [existing, setExisting] = useState([]);
   const [saving, setSaving] = useState(false);
-  // If the caller didn't request a slot, default to the first one that is still free on that day.
   const autoPickSlot = useRef(!initialValues?.slot);
 
-  // Load what's already logged for the chosen day.
   useEffect(() => {
     if (!fetchExisting || !isValidISODate(values.date) || isFutureDate(values.date)) {
       setExisting([]);

@@ -1,6 +1,6 @@
 const pad = (n) => String(n).padStart(2, '0');
 
-/** Today's date in the user's LOCAL calendar as YYYY-MM-DD (never goes through UTC). */
+
 export function todayISO(now = new Date()) {
   return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 }
